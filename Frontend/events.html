@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .events-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .events-header h2 {
+            color: #f20f90;
+        }
+        .btn-create-event {
+            padding: 12px 24px;
+            background: #FF9800;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-create-event:hover {
+            background: #F57C00;
+        }
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .event-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .event-date {
+            background: #FF9800;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .event-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .event-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .event-city {
+            color: #FF9800;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .no-events {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999999;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #f50aa6;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html" class="active">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="events-container">
+            <div class="events-header">
+                <h2>📅 Kommende Events</h2>
+                <a href="create-event.html" class="btn-create-event">+ Neues Event</a>
+            </div>
+
+            <div id="loadingMessage" class="loading">
+                Lade Events...
+            </div>
+
+            <div id="eventsGrid" class="events-grid"></div>
+
+            <div id="noEvents" class="no-events" style="display: none;">
+                <h3>Keine Events gefunden</h3>
+                <p>Erstelle das erste Event!</p>
+                <a href="create-event.html" class="btn-create-event" style="display: inline-block; margin-top: 20px;">+ Event erstellen</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        async function loadEvents() {
+            const loadingMsg = document.getElementById('loadingMessage');
+            const eventsGrid = document.getElementById('eventsGrid');
+            const noEvents = document.getElementById('noEvents');
+
+            try {
+                const response = await fetch(`${API_URL}/api/events`);
+                const events = await response.json();
+
+                loadingMsg.style.display = 'none';
+
+                if (events.length === 0) {
+                    noEvents.style.display = 'block';
+                    return;
+                }
+
+                events.forEach(event => {
+                    const eventCard = document.createElement('div');
+                    eventCard.className = 'event-card';
+
+                    const eventDate = new Date(event.evnt_date);
+                    const formattedDate = eventDate.toLocaleDateString('de-DE', {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+
+                    eventCard.innerHTML = `
+                        <div class="event-date">📅 ${formattedDate}</div>
+                        <h3>${escapeHtml(event.title)}</h3>
+                        <p>${escapeHtml(event.description)}</p>
+                        <div class="event-city">📍 ${escapeHtml(event.city)}</div>
+                    `;
+
+                    eventsGrid.appendChild(eventCard);
+                });
+
+            } catch (error) {
+                loadingMsg.textContent = 'Fehler beim Laden der Events';
+                loadingMsg.style.color = '#f44336';
+                console.error('Error loading events:', error);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Events beim Laden der Seite abrufen
+        loadEvents();
+
+        // Login-Status prüfen und Navigation aktualisieren
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const authLink = document.getElementById('authLink');
+
+        if (token && username) {
+            authLink.textContent = `Logout (${username})`;
+            authLink.href = '#';
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

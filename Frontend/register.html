@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrierung - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .register-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .register-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-register:hover {
+            background: #1976D2;
+        }
+        .error-message {
+            color: #f44336;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .success-message {
+            color: #4CAF50;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .login-link a {
+            color: #2196F3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="register-container">
+            <h2>✨ Registrierung</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="username">Benutzername</label>
+                    <input type="text" id="username" name="username" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Passwort</label>
+                    <input type="password" id="password" name="password" required minlength="8">
+                    <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        Mindestens 8 Zeichen, mit Buchstaben und Zahlen
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Passwort bestätigen</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8">
+                </div>
+                <button type="submit" class="btn-register">Registrieren</button>
+            </form>
+            <p class="error-message" id="errorMessage"></p>
+            <p class="success-message" id="successMessage"></p>
+            <p class="login-link">
+                Bereits registriert? <a href="login.html">Jetzt einloggen</a>
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            // Passwort-Länge prüfen
+            if (password.length < 8) {
+                errorMsg.textContent = 'Passwort muss mindestens 8 Zeichen lang sein';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // Passwort-Stärke prüfen
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            
+            if (!hasLetter || !hasNumber) {
+                errorMsg.textContent = 'Passwort muss mindestens einen Buchstaben und eine Zahl enthalten';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // Passwort-Bestätigung prüfen
+            if (password !== confirmPassword) {
+                errorMsg.textContent = 'Passwörter stimmen nicht überein';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Optional: Username direkt speichern
+                    if (data.user) {
+                        localStorage.setItem('username', data.user.username);
+                        localStorage.setItem('userId', data.user.id);
+                    }
+                    
+                    successMsg.textContent = 'Registrierung erfolgreich! Weiterleitung zum Login...';
+                    successMsg.style.display = 'block';
+
+                    // Weiterleitung nach 2 Sekunden
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    errorMsg.textContent = data.message || 'Registrierung fehlgeschlagen';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.textContent = 'Verbindungsfehler zum Server';
+                errorMsg.style.display = 'block';
+                console.error('Register error:', error);
+            }
+        });
+
+        // Prüfe Login-Status
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const authLink = document.getElementById('authLink');
+
+        if (token && username) {
+            authLink.textContent = `Logout (${username})`;
+            authLink.href = '#';
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

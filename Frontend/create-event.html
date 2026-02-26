@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event erstellen - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .event-form-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .event-form-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            transition: border-color 0.3s;
+        }
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #FF9800;
+        }
+        .btn-create {
+            width: 100%;
+            padding: 12px;
+            background: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-create:hover {
+            background: #F57C00;
+        }
+        .btn-create:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .error-message {
+            color: #f44336;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .success-message {
+            color: #4CAF50;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .login-required {
+            text-align: center;
+            padding: 40px;
+        }
+        .login-required a {
+            color: #FF9800;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" id="navLogin">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="event-form-container">
+            <h2>📅 Neues Event erstellen</h2>
+            
+            <div id="loginRequired" class="login-required" style="display: none;">
+                <p>Du musst eingeloggt sein, um ein Event zu erstellen.</p>
+                <p><a href="login.html">Jetzt einloggen</a></p>
+            </div>
+
+            <form id="eventForm" style="display: none;">
+                <div class="form-group">
+                    <label for="title">Event-Titel *</label>
+                    <input type="text" id="title" name="title" required maxlength="255">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Beschreibung *</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="city">Stadt *</label>
+                    <input type="text" id="city" name="city" required maxlength="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="evnt_date">Event-Datum *</label>
+                    <input type="date" id="evnt_date" name="evnt_date" required>
+                </div>
+                
+                <button type="submit" class="btn-create">Event erstellen</button>
+            </form>
+            
+            <p class="error-message" id="errorMessage"></p>
+            <p class="success-message" id="successMessage"></p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        
+        // Prüfe ob User eingeloggt ist
+        const token = localStorage.getItem('token');
+        const loginRequired = document.getElementById('loginRequired');
+        const eventForm = document.getElementById('eventForm');
+        const navLogin = document.getElementById('navLogin');
+        const username = localStorage.getItem('username');
+
+        if (!token) {
+            loginRequired.style.display = 'block';
+            eventForm.style.display = 'none';
+        } else {
+            loginRequired.style.display = 'none';
+            eventForm.style.display = 'block';
+            navLogin.textContent = username ? `Logout (${username})` : 'Logout';
+            navLogin.href = '#';
+            navLogin.classList.add('logout-btn');
+            navLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // Setze Mindestdatum auf heute
+        const dateInput = document.getElementById('evnt_date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+
+        // Event erstellen
+        document.getElementById('eventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const evnt_date = document.getElementById('evnt_date').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            // Validierung
+            if (!title || !description || !city || !evnt_date) {
+                errorMsg.textContent = 'Bitte fülle alle Felder aus';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Wird erstellt...';
+
+            try {
+                const response = await fetch(`${API_URL}/api/events`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, description, city, evnt_date })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    successMsg.textContent = 'Event erfolgreich erstellt! Weiterleitung...';
+                    successMsg.style.display = 'block';
+                    
+                    // Formular zurücksetzen
+                    e.target.reset();
+                    
+                    // Weiterleitung nach 2 Sekunden
+                    setTimeout(() => {
+                        window.location.href = 'events.html';
+                    }, 2000);
+                } else {
+                    if (response.status === 401) {
+                        errorMsg.textContent = 'Sitzung abgelaufen. Bitte erneut einloggen.';
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 2000);
+                    } else {
+                        errorMsg.textContent = data.message || 'Fehler beim Erstellen des Events';
+                    }
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.textContent = 'Verbindungsfehler zum Server';
+                errorMsg.style.display = 'block';
+                console.error('Event creation error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Event erstellen';
+            }
+        });
+    </script>
+</body>
+</html>

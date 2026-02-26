@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .login-container h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-login:hover {
+            background: #45a049;
+        }
+        .error-message {
+            color: #f44336;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .success-message {
+            color: #4CAF50;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .register-link a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" class="active" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="login-container">
+            <h2>🔐 Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Benutzername oder Email</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Passwort</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn-login">Einloggen</button>
+            </form>
+            <p class="error-message" id="errorMessage"></p>
+            <p class="success-message" id="successMessage"></p>
+            <p class="register-link">
+                Noch kein Konto? <a href="register.html">Jetzt registrieren</a>
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Token und Username vom Server speichern
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('username', data.user.username);
+                    localStorage.setItem('userId', data.user.id);
+                    
+                    successMsg.textContent = 'Login erfolgreich! Weiterleitung...';
+                    successMsg.style.display = 'block';
+
+                    // Weiterleitung nach 1 Sekunde
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    errorMsg.textContent = data.message || 'Login fehlgeschlagen';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.textContent = 'Verbindungsfehler zum Server';
+                errorMsg.style.display = 'block';
+                console.error('Login error:', error);
+            }
+        });
+
+        // Prüfe Login-Status
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const authLink = document.getElementById('authLink');
+
+        if (token && username) {
+            authLink.textContent = `Logout (${username})`;
+            authLink.classList.remove('active');
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

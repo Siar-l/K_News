@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K_News - Life Style</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html" class="active">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Was dich erwartet:</h2>
+            <p>Übersicht über kommende Kinky- und Fetisch-Partys
+
+Informationen zu Dresscodes und Themenabenden
+
+Veranstaltungsorte und Termine auf einen Blick
+
+Diskrete und sichere Präsentation der Events
+
+Community-orientierte Plattform</p>
+        </section>
+    
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        // Prüfe Login-Status und aktualisiere Navigation
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const authLink = document.getElementById('authLink');
+
+        if (token && username) {
+            authLink.textContent = `Logout (${username})`;
+            authLink.href = '#';
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

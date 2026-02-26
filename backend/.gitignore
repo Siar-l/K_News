@@ -1,0 +1,16 @@
+# Umgebungsvariablen
+.env
+
+# Node Module
+node_modules/
+
+# Logs
+*.log
+
+# Temporäre Dateien
+*.tmp
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

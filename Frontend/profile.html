@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mein Profil - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .profile-image-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .profile-image-container {
+            position: relative;
+            display: inline-block;
+        }
+        .profile-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .profile-placeholder {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: white;
+            font-weight: bold;
+            border: 5px solid #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .upload-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        .btn-upload, .btn-delete {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .btn-delete {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+        .profile-info {
+            margin-top: 30px;
+        }
+        .info-item {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .login-required {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 50%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html" class="active">Profil</a>
+            <a href="login.html" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="profile-container">
+            <div class="profile-header">
+                <h2>👤 Mein Profil</h2>
+            </div>
+
+            <div id="loginRequired" class="login-required" style="display: none;">
+                <h3>Bitte melde dich an</h3>
+                <p>Du musst eingeloggt sein, um dein Profil zu sehen.</p>
+                <a href="login.html" style="display: inline-block; margin-top: 20px;" class="btn-upload">Zum Login</a>
+            </div>
+
+            <div id="profileCard" class="profile-card" style="display: none;">
+                <div id="message" class="message"></div>
+
+                <div class="profile-image-section">
+                    <div class="profile-image-container">
+                        <img id="profileImage" class="profile-image" style="display: none;">
+                        <div id="profilePlaceholder" class="profile-placeholder"></div>
+                    </div>
+                    
+                    <div class="upload-controls">
+                        <div class="file-input-wrapper">
+                            <label for="fileInput" class="btn-upload">
+                                📷 Foto hochladen
+                            </label>
+                            <input type="file" id="fileInput" accept="image/*">
+                        </div>
+                        <button id="deleteBtn" class="btn-delete" style="display: none;">
+                            🗑️ Foto löschen
+                        </button>
+                    </div>
+                    <div id="uploadPreview" style="margin-top: 20px;"></div>
+                </div>
+
+                <div class="profile-info">
+                    <div class="info-item">
+                        <span class="info-label">Benutzername</span>
+                        <span class="info-value" id="username"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Mitglied seit</span>
+                        <span class="info-value" id="memberSince"></span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="eventCount">0</div>
+                        <div class="stat-label">Events erstellt</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="postCount">0</div>
+                        <div class="stat-label">Posts erstellt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        const token = localStorage.getItem('token');
+        const currentUsername = localStorage.getItem('username');
+
+        // Prüfe Login
+        if (!token || !currentUsername) {
+            document.getElementById('loginRequired').style.display = 'block';
+        } else {
+            document.getElementById('profileCard').style.display = 'block';
+            loadProfile();
+        }
+
+        // Profil laden
+        async function loadProfile() {
+            try {
+                // User ID aus Token holen (vereinfacht - für Produktion sollte man den Token richtig parsen)
+                const userId = localStorage.getItem('userId') || '1';
+                
+                const response = await fetch(`${API_URL}/api/members/${userId}`);
+                const data = await response.json();
+
+                document.getElementById('username').textContent = data.username;
+                document.getElementById('profilePlaceholder').textContent = data.username.charAt(0).toUpperCase();
+                
+                const joinDate = new Date(data.created_at);
+                document.getElementById('memberSince').textContent = joinDate.toLocaleDateString('de-DE', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                document.getElementById('eventCount').textContent = data.event_count || 0;
+                document.getElementById('postCount').textContent = data.post_count || 0;
+
+                // Profilbild anzeigen
+                if (data.profile_image) {
+                    const img = document.getElementById('profileImage');
+                    img.src = `${API_URL}${data.profile_image}`;
+                    img.style.display = 'block';
+                    document.getElementById('profilePlaceholder').style.display = 'none';
+                    document.getElementById('deleteBtn').style.display = 'inline-block';
+                }
+
+            } catch (error) {
+                console.error('Fehler beim Laden des Profils:', error);
+                showMessage('Fehler beim Laden des Profils', 'error');
+            }
+        }
+
+        // File Input Handler
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Vorschau
+            const preview = document.getElementById('uploadPreview');
+            preview.innerHTML = `<p>Lade hoch: ${file.name}</p>`;
+
+            // Upload
+            const formData = new FormData();
+            formData.append('profileImage', file);
+
+            try {
+                const response = await fetch(`${API_URL}/api/profile/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Profilbild erfolgreich hochgeladen!', 'success');
+                    
+                    // Bild anzeigen
+                    const img = document.getElementById('profileImage');
+                    img.src = `${API_URL}${data.imageUrl}?t=${Date.now()}`;
+                    img.style.display = 'block';
+                    document.getElementById('profilePlaceholder').style.display = 'none';
+                    document.getElementById('deleteBtn').style.display = 'inline-block';
+                    preview.innerHTML = '';
+                } else {
+                    showMessage(data.message || 'Fehler beim Upload', 'error');
+                }
+
+            } catch (error) {
+                console.error('Upload-Fehler:', error);
+                showMessage('Fehler beim Upload', 'error');
+            }
+        });
+
+        // Foto löschen
+        document.getElementById('deleteBtn').addEventListener('click', async () => {
+            if (!confirm('Möchtest du dein Profilbild wirklich löschen?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/profile/delete`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Profilbild gelöscht', 'success');
+                    
+                    // Placeholder anzeigen
+                    document.getElementById('profileImage').style.display = 'none';
+                    document.getElementById('profilePlaceholder').style.display = 'flex';
+                    document.getElementById('deleteBtn').style.display = 'none';
+                } else {
+                    showMessage(data.message || 'Fehler beim Löschen', 'error');
+                }
+
+            } catch (error) {
+                console.error('Lösch-Fehler:', error);
+                showMessage('Fehler beim Löschen', 'error');
+            }
+        });
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 5000);
+        }
+
+        // Navigation
+        const authLink = document.getElementById('authLink');
+        if (token && currentUsername) {
+            authLink.textContent = `Logout (${currentUsername})`;
+            authLink.href = '#';
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    localStorage.removeItem('userId');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

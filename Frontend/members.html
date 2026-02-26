@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitglieder - K_News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .members-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .members-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .members-header h2 {
+            color: #333;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .members-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .member-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .member-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+        .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ccc;
+            border: 3px solid white;
+            transition: background 0.3s;
+        }
+        .online-indicator.online {
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .member-info h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .member-status {
+            font-size: 13px;
+            color: #999;
+        }
+        .member-status.online-text {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        .member-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .member-stat {
+            text-align: center;
+        }
+        .member-stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .member-stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .member-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-small {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+        .btn-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            font-size: 18px;
+        }
+        .no-members {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .joined-date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>K_News</h1>
+            <p class="tagline">Life Style</p>
+        </div>
+        <nav>
+            <a href="index.html">Startseite</a>
+            <a href="events.html">Events</a>
+            <a href="members.html" class="active">Mitglieder</a>
+            <a href="chat.html">Chat</a>
+            <a href="profile.html">Profil</a>
+            <a href="login.html" id="authLink">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="members-container">
+            <div class="members-header">
+                <h2>👥 Unsere Community</h2>
+                <p style="color: #666;">Lerne andere Mitglieder kennen und vernetze dich</p>
+            </div>
+
+            <div class="members-stats">
+                <div class="stat-card">
+                    <h3 id="totalMembers">0</h3>
+                    <p>Mitglieder gesamt</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="onlineMembers">0</h3>
+                    <p>Online jetzt</p>
+                </div>
+            </div>
+
+            <div id="loadingMessage" class="loading">
+                Lade Mitglieder...
+            </div>
+
+            <div id="membersGrid" class="members-grid"></div>
+
+            <div id="noMembers" class="no-members" style="display: none;">
+                <h3>Noch keine Mitglieder</h3>
+                <p>Sei der Erste und registriere dich!</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 K_News - Alle Rechte vorbehalten</p>
+    </footer>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const API_URL = 'http://localhost:5000';
+        const socket = io(API_URL);
+        
+        let onlineUsers = new Set();
+        let allMembers = [];
+
+        // Socket.io Events für Online-Status
+        socket.on('connect', () => {
+            console.log('Mit Socket.io verbunden');
+            const username = localStorage.getItem('username');
+            if (username) {
+                socket.emit('user_online', { username });
+            }
+        });
+
+        socket.on('users_online', (users) => {
+            console.log('Online Users:', users);
+            onlineUsers = new Set(users);
+            updateOnlineStatus();
+        });
+
+        socket.on('user_connected', (data) => {
+            console.log('User connected:', data.username);
+            onlineUsers.add(data.username);
+            updateOnlineStatus();
+        });
+
+        socket.on('user_disconnected', (data) => {
+            console.log('User disconnected:', data.username);
+            onlineUsers.delete(data.username);
+            updateOnlineStatus();
+        });
+
+        async function loadMembers() {
+            const loadingMsg = document.getElementById('loadingMessage');
+            const membersGrid = document.getElementById('membersGrid');
+            const noMembers = document.getElementById('noMembers');
+
+            try {
+                const response = await fetch(`${API_URL}/api/members`);
+                const members = await response.json();
+
+                loadingMsg.style.display = 'none';
+
+                if (!Array.isArray(members) || members.length === 0) {
+                    noMembers.style.display = 'block';
+                    return;
+                }
+
+                allMembers = members;
+
+                // Stats aktualisieren
+                document.getElementById('totalMembers').textContent = members.length;
+
+                members.forEach(member => {
+                    const memberCard = createMemberCard(member);
+                    membersGrid.appendChild(memberCard);
+                });
+
+                // Initial online status update
+                updateOnlineStatus();
+
+            } catch (error) {
+                loadingMsg.textContent = 'Fehler beim Laden der Mitglieder';
+                loadingMsg.style.color = '#f44336';
+                console.error('Error loading members:', error);
+            }
+        }
+
+        function createMemberCard(member) {
+            const card = document.createElement('div');
+            card.className = 'member-card';
+            card.dataset.username = member.username;
+
+            const joinDate = new Date(member.created_at);
+            const formattedDate = joinDate.toLocaleDateString('de-DE', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const initial = member.username.charAt(0).toUpperCase();
+            
+            // Avatar HTML mit Profilbild oder Initialen
+            let avatarHTML;
+            if (member.profile_image) {
+                avatarHTML = `
+                    <div class="member-avatar" style="background: none; padding: 0;">
+                        <img src="${API_URL}${member.profile_image}" 
+                             alt="${escapeHtml(member.username)}" 
+                             style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        <div class="online-indicator" data-username="${member.username}"></div>
+                    </div>
+                `;
+            } else {
+                avatarHTML = `
+                    <div class="member-avatar">
+                        ${initial}
+                        <div class="online-indicator" data-username="${member.username}"></div>
+                    </div>
+                `;
+            }
+            
+            card.innerHTML = `
+                <div class="member-header">
+                    ${avatarHTML}
+                    <div class="member-info">
+                        <h3>${escapeHtml(member.username)}</h3>
+                        <div class="member-status" data-status="${member.username}">Offline</div>
+                        <div class="joined-date">Mitglied seit ${formattedDate}</div>
+                    </div>
+                </div>
+                <div class="member-stats">
+                    <div class="member-stat">
+                        <div class="member-stat-value">${member.event_count || 0}</div>
+                        <div class="member-stat-label">Events</div>
+                    </div>
+                    <div class="member-stat">
+                        <div class="member-stat-value">${member.post_count || 0}</div>
+                        <div class="member-stat-label">Posts</div>
+                    </div>
+                </div>
+                <div class="member-actions">
+                    <a href="chat.html" class="btn-small btn-message">💬 Nachricht</a>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function updateOnlineStatus() {
+            const onlineCount = onlineUsers.size;
+            document.getElementById('onlineMembers').textContent = onlineCount;
+
+            // Alle Status-Indikatoren aktualisieren
+            document.querySelectorAll('.online-indicator').forEach(indicator => {
+                const username = indicator.dataset.username;
+                if (onlineUsers.has(username)) {
+                    indicator.classList.add('online');
+                } else {
+                    indicator.classList.remove('online');
+                }
+            });
+
+            // Alle Status-Texte aktualisieren
+            document.querySelectorAll('[data-status]').forEach(statusEl => {
+                const username = statusEl.dataset.status;
+                if (onlineUsers.has(username)) {
+                    statusEl.textContent = 'Online';
+                    statusEl.classList.add('online-text');
+                } else {
+                    statusEl.textContent = 'Offline';
+                    statusEl.classList.remove('online-text');
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Mitglieder beim Laden der Seite abrufen
+        loadMembers();
+
+        // Login-Status prüfen und Navigation aktualisieren
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const authLink = document.getElementById('authLink');
+
+        if (token && username) {
+            authLink.textContent = `Logout (${username})`;
+            authLink.href = '#';
+            authLink.classList.add('logout-btn');
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Möchtest du dich wirklich abmelden?')) {
+                    socket.emit('user_offline', { username });
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    alert('Erfolgreich abgemeldet!');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
